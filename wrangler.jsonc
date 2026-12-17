@@ -1,0 +1,13 @@
+{
+  // Konfigurasi Cloudflare Worker untuk situs Informatika Unisvet.
+  // `npm run build` (Nitro preset cloudflare_module) membuat
+  // .output/server/wrangler.json berdasarkan file ini, lalu `wrangler deploy`
+  // otomatis memakai config hasil build tersebut.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "informatika-unisvet",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true }
+  // Variabel non-rahasia boleh ditaruh di "vars". Kunci Supabase isi lewat
+  // dashboard (Settings -> Variables and Secrets) atau `wrangler secret put`.
+}
