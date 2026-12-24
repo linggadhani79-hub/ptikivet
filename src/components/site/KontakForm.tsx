@@ -22,6 +22,11 @@ export function KontakForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // Kolom jebakan: tidak terlihat manusia, jadi kalau terisi pengirimnya bot.
+    if (new FormData(e.currentTarget as HTMLFormElement).get("situs_web")) {
+      setSent(true);
+      return;
+    }
     setBusy(true);
     try {
       await kirimPesan({ nama, email, telepon, subjek, pesan });
@@ -34,7 +39,10 @@ export function KontakForm() {
       toast.success("Pesan terkirim", { description: "Tim prodi akan membalas melalui email Anda." });
     } catch (err) {
       toast.error("Pesan gagal terkirim", {
-        description: err instanceof Error ? err.message : "Silakan coba lagi beberapa saat.",
+        description:
+          (err as { message?: string } | null)?.message?.startsWith("Terlalu banyak")
+            ? (err as { message: string }).message
+            : "Silakan coba lagi beberapa saat.",
       });
     } finally {
       setBusy(false);
@@ -56,10 +64,19 @@ export function KontakForm() {
             Isi data berikut. Pesan Anda langsung masuk ke panel pengelola prodi.
           </p>
 
+          <input
+            type="text"
+            name="situs_web"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
+
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="k-nama">Nama Lengkap</Label>
-              <Input id="k-nama" required value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama Anda" />
+              <Input id="k-nama" required maxLength={120} value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama Anda" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="k-email">Email</Label>
@@ -67,6 +84,7 @@ export function KontakForm() {
                 id="k-email"
                 type="email"
                 required
+                maxLength={254}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@email.com"
@@ -74,12 +92,13 @@ export function KontakForm() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="k-telepon">Nomor WhatsApp (opsional)</Label>
-              <Input id="k-telepon" value={telepon} onChange={(e) => setTelepon(e.target.value)} placeholder="08xxxxxxxxxx" />
+              <Input id="k-telepon" maxLength={30} value={telepon} onChange={(e) => setTelepon(e.target.value)} placeholder="08xxxxxxxxxx" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="k-subjek">Perihal</Label>
               <Input
                 id="k-subjek"
+                maxLength={200}
                 value={subjek}
                 onChange={(e) => setSubjek(e.target.value)}
                 placeholder="Pertanyaan pendaftaran"
@@ -92,6 +111,7 @@ export function KontakForm() {
             <Textarea
               id="k-pesan"
               required
+              maxLength={5000}
               rows={6}
               value={pesan}
               onChange={(e) => setPesan(e.target.value)}

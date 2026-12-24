@@ -13,10 +13,15 @@ export type BeritaItem = {
   published: boolean;
 };
 
+/** Versi daftar: tanpa `isi` supaya halaman publik tidak mengunduh teks penuh semua berita. */
+export type BeritaRingkas = Omit<BeritaItem, "isi">;
+
 export type BeritaInput = Omit<BeritaItem, "id" | "slug"> & { id?: string; slug?: string };
 
 export const KATEGORI_BERITA = ["Berita", "Kegiatan", "Pengumuman", "Event", "Agenda"] as const;
 
+const SELECT_RINGKAS =
+  "id, judul, slug, kategori, tag, tanggal, ringkasan, gambar_url, published";
 const SELECT = "id, judul, slug, kategori, tag, tanggal, ringkasan, isi, gambar_url, published";
 
 export function slugify(value: string) {
@@ -32,7 +37,18 @@ export function slugify(value: string) {
 }
 
 /** Berita yang tampil di publik (hanya yang diterbitkan). */
-export async function fetchBeritaPublik(): Promise<BeritaItem[]> {
+export async function fetchBeritaPublik(): Promise<BeritaRingkas[]> {
+  const { data, error } = await supabase
+    .from("berita")
+    .select(SELECT_RINGKAS)
+    .eq("published", true)
+    .order("tanggal", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+/** Berita publik lengkap dengan `isi` — khusus indeks pencarian. */
+export async function fetchBeritaPencarian(): Promise<BeritaItem[]> {
   const { data, error } = await supabase
     .from("berita")
     .select(SELECT)

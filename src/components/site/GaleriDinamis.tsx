@@ -3,7 +3,13 @@ import { Reveal } from "./Reveal";
 import { fetchGaleri } from "@/lib/galeri";
 
 export function GaleriDinamis() {
-  const { data, isLoading } = useQuery({ queryKey: ["galeri"], queryFn: fetchGaleri });
+  const { data, isLoading } = useQuery({
+    queryKey: ["galeri"],
+    queryFn: fetchGaleri,
+    // Tiap fetch membuat signed URL baru, yang memaksa semua foto diunduh ulang.
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
+  });
 
   if (isLoading || !data || data.length === 0) return null;
 

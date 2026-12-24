@@ -8,7 +8,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { VideoBackground } from "@/components/site/VideoBackground";
 import { fetchBeritaBySlug, fetchBeritaPublik, formatTanggalId } from "@/lib/berita";
 
-export const Route = createFileRoute("/informasi/berita/$slug")({
+export const Route = createFileRoute("/informasi/berita_/$slug")({
   head: () => ({
     meta: [
       { title: "Baca Berita — Pendidikan Informatika UNISVET" },

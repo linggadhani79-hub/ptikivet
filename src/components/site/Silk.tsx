@@ -134,8 +134,8 @@ export default function Silk({
     const container = containerRef.current;
     if (!container) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
@@ -191,12 +191,20 @@ export default function Silk({
     };
     if (reduceMotion) {
       renderer.render(scene, camera);
-    } else {
-      rafId = requestAnimationFrame(tick);
     }
+    // Berhenti menggambar selama kanvas di luar layar — GPU/CPU tidak perlu kerja
+    // untuk sesuatu yang tidak terlihat.
+    const visibility = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(rafId);
+      if (reduceMotion || !entry?.isIntersecting) return;
+      last = performance.now();
+      rafId = requestAnimationFrame(tick);
+    });
+    visibility.observe(container);
 
     return () => {
       cancelAnimationFrame(rafId);
+      visibility.disconnect();
       resizeObserver.disconnect();
       material.dispose();
       quad.geometry.dispose();

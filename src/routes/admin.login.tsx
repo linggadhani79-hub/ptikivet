@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import GradientWaves from "@/components/site/GradientWaves";
+import { GradientWaves } from "@/components/site/Lazy3D";
 import SplashCursor from "@/components/site/SplashCursor";
 
 export const Route = createFileRoute("/admin/login")({

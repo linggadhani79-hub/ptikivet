@@ -2,7 +2,7 @@ import { Instagram, Facebook, Youtube, Music2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import logo from "@/assets/logo-unisvet.png";
 import { useFooterContent } from "@/lib/site-content";
-import Dither from "@/components/site/Dither";
+import { Dither } from "@/components/site/Lazy3D";
 import { useIsDarkMode } from "@/hooks/use-dark-mode";
 import {
   GoogleMapsIcon,
