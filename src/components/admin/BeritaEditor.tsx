@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import {
   CalendarDays,
   Eye,
@@ -32,14 +32,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  KATEGORI_BERITA,
   deleteBerita,
   fetchBeritaAdmin,
-  formatTanggalId,
   saveBerita,
   type BeritaItem,
-} from "@/lib/berita";
-import { uploadMedia } from "@/lib/cms";
+} from "@/data/berita";
+import { KATEGORI_BERITA } from "@/content/berita";
+import { formatTanggalId } from "@/lib/format";
+import { uploadMedia } from "@/data/cms";
 import { friendlyError } from "@/lib/friendly-error";
 import { useUnsavedGuard } from "@/lib/use-unsaved-guard";
 import { FileDropzone } from "@/components/admin/FileDropzone";

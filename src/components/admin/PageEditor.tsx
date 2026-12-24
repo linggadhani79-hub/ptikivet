@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowDown,
   ArrowUp,
@@ -43,7 +43,7 @@ import {
   resetPageContent,
   savePageContent,
   staticPage,
-} from "@/lib/cms";
+} from "@/data/cms";
 import { pageGroups } from "@/lib/site-nav";
 
 const BLOCK_LABEL: Record<string, string> = {

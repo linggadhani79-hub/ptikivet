@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Quote, ArrowRight } from "lucide-react";
-import { fetchPageOverride } from "@/lib/cms";
+import { usePageContent } from "@/data/publik";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { Reveal } from "./Reveal";
@@ -416,16 +415,9 @@ function useDynamicSeo(page: PageContent | undefined) {
 }
 
 export function SitePage({ path, children }: { path: string; children?: React.ReactNode }) {
-  const staticContent: PageContent | undefined = PAGES[path];
   const crumb = useBreadcrumb(path);
 
-  const override = useQuery({
-    queryKey: ["page-content", path],
-    queryFn: () => fetchPageOverride(path),
-    staleTime: 60_000,
-  });
-
-  const page = override.data ?? staticContent;
+  const page = usePageContent(path);
   useDynamicSeo(page);
 
   if (!page) return null;

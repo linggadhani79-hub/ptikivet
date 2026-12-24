@@ -1,79 +1,53 @@
-# Deploy ke Cloudflare Workers
+# Deploy ke Cloudflare
 
-Situs ini (TanStack Start + Nitro) di-build menjadi **Cloudflare Worker**:
-SSR & route server (mis. `/sitemap.xml`) berjalan di Worker, file statis
-(`public/` dan `assets/`) dilayani oleh Workers Assets.
+Situs ini **statis penuh**: semua halaman dirender jadi HTML saat build, lalu Cloudflare
+melayaninya sebagai berkas biasa. Tidak ada kode Worker yang berjalan, jadi kunjungan tidak
+memakai CPU maupun memori server.
 
-- Konfigurasi Worker: `wrangler.jsonc` (nama Worker: `ptikivet`)
-- Preset build: `cloudflare_module` di `vite.config.ts`
-- Hasil build: `.output/` (config deploy otomatis: `.output/server/wrangler.json`)
-- Halaman publik di-prerender jadi HTML statis saat build, jadi dilayani tanpa
-  menjalankan Worker. Detail berita & 404 dijawab Worker dengan kerangka statis
-  `_shell.html` (tanpa render di server); hanya `/sitemap.xml` yang benar-benar diproses.
-  Konten dari dashboard admin tetap langsung tampil (dimuat dari Supabase di browser).
-- Komponen 3D (three.js dkk.) hanya boleh dipakai lewat
-  `src/components/site/Lazy3D.tsx` supaya tidak ikut dimuat ke memori Worker.
+| Bagian | Tempat |
+| --- | --- |
+| Isi halaman | `src/content/` |
+| Menu (sekaligus daftar halaman yang dibuat) | `src/lib/site-nav.ts` |
+| Rute semua halaman isi | `src/routes/$.tsx` |
+| Akses database (mati secara bawaan) | `src/data/`, sakelarnya di `src/lib/fitur.ts` |
+| Header keamanan & cache | `public/_headers` |
+| Halaman 404 | `public/404.html` |
+| Hasil build | `dist/client/` |
 
-## Variabel environment
+Komponen 3D (three.js) hanya boleh dipakai lewat `src/components/site/Lazy3D.tsx`.
 
-Ada dua jenis variabel — keduanya wajib diisi:
+## Pengaturan di Cloudflare
 
-| Variabel | Dipakai saat | Diisi di |
-| --- | --- | --- |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (dan `VITE_SUPABASE_PROJECT_ID`, `VITE_SUPABASE_ANON_KEY`) | **build** (di-inline ke bundle) | *Build variables* / file `.env` lokal |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | **runtime** Worker (`process.env`) | *Variables and Secrets* Worker / `wrangler secret put` |
+Workers & Pages -> `ptikivet` -> **Settings -> Build**:
 
-Jangan pernah menaruh `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_SECRET_KEY` di
-variabel berprefix `VITE_`.
+- **Build command:** `npm run build`
+- **Deploy command:** `npx wrangler deploy`
 
-## Opsi A — Deploy otomatis dari GitHub (disarankan)
+Selama database mati tidak ada variabel yang perlu diisi. Setiap push ke branch produksi
+otomatis di-build dan di-deploy. Build sengaja gagal kalau ada halaman yang tidak terbentuk.
 
-1. Dashboard Cloudflare → **Workers & Pages** → **Create** → **Import a repository** → pilih repo ini.
-2. Pengaturan build:
-   - **Build command:** `npm run build`
-   - **Deploy command:** `npx wrangler deploy`
-   - **Root directory:** `/`
-3. **Build variables:** isi semua `VITE_SUPABASE_*`.
-4. Setelah Worker dibuat: **Settings → Variables and Secrets** → tambahkan
-   `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (Text) dan
-   `SUPABASE_SERVICE_ROLE_KEY` (Secret). Lalu deploy ulang.
-5. (Opsional) **Settings → Domains & Routes** → hubungkan domain kustom.
+Deploy manual: `npm ci`, `npx wrangler login`, lalu `npm run deploy`.
+Uji lokal: `npm run preview` (http://localhost:8787).
 
-Setiap push ke branch produksi akan otomatis build & deploy.
+## Menyalakan database lagi
 
-## Opsi B — Deploy manual dari komputer
+Data di Supabase tidak diubah oleh mode ini; situs hanya berhenti memakainya.
 
-```bash
-npm ci
-cp .env.example .env   # lalu isi nilainya
-npx wrangler login
-npx wrangler secret put SUPABASE_URL
-npx wrangler secret put SUPABASE_PUBLISHABLE_KEY
-npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
-npm run deploy
-```
+1. **Settings -> Build -> Variables and secrets** (variabel *build*, bukan runtime):
+   - `VITE_DATABASE_AKTIF` = `true`
+   - `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` (kunci publik saja)
+2. Jalankan build ulang (*Retry build*).
 
-## Uji lokal dengan runtime Workers
+Berita, galeri, dokumen, form kontak, dan panel admin (`/admin/login`) aktif kembali. Datanya
+diambil langsung oleh browser pengunjung, jadi situs tetap tanpa kode server. Sitemap hanya
+memuat halaman tetap, bukan detail berita.
 
-```bash
-npm run preview        # build lalu `wrangler dev` di http://localhost:8787
-```
+Jangan pernah mengisi kunci `service_role`/`secret` di variabel berawalan `VITE_`.
 
-Variabel runtime untuk `wrangler dev` dibaca dari file `.dev.vars`
-(format sama seperti `.env`, sudah di-ignore git).
+## Keamanan Supabase (sebelum dinyalakan)
 
-## Supabase Auth
-
-Di dashboard Supabase → **Authentication → URL Configuration**, tambahkan URL
-Worker (`https://ptikivet.<akun>.workers.dev`) dan/atau domain
-kustom ke *Site URL* / *Redirect URLs*.
-
-## Keamanan
-
-- Jalankan migrasi terbaru di `supabase/migrations/` (SQL Editor atau
-  `supabase db push`). `20261224140000_lindungi_pesan_kontak.sql` membatasi form
-  kontak: panjang isi, 5 pesan/jam per alamat IP, dan 100 pesan/jam total.
-- **Authentication → Sign In / Providers**: matikan *Allow new users to sign up*;
-  akun pengelola dibuat manual dari dashboard Supabase.
-- Header keamanan (CSP dll.) diatur di `SECURITY_HEADERS` pada `vite.config.ts`.
-  Kalau menambah iframe atau skrip dari domain lain, daftarkan domainnya di sana.
+- Jalankan migrasi terbaru di `supabase/migrations/`.
+  `20261224140000_lindungi_pesan_kontak.sql` membatasi form kontak: panjang isi,
+  5 pesan/jam per alamat IP, dan 100 pesan/jam total.
+- **Authentication -> Sign In / Providers**: matikan *Allow new users to sign up*.
+- **Authentication -> URL Configuration**: daftarkan domain situs.

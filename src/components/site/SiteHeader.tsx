@@ -244,7 +244,7 @@ export function SiteHeader() {
               )}
             />
             <Button asChild variant="pmb" size="pill" className="pulse-glow hidden sm:inline-flex">
-              <Link to="/pmb/daftar">
+              <Link to="/$" params={{ _splat: "pmb/daftar" }}>
                 <GraduationCap /> PMB UNISVET
               </Link>
             </Button>
@@ -398,7 +398,7 @@ export function SiteHeader() {
                 </div>
                 <SiteSearch compact />
                 <Button asChild variant="pmb" size="pill" className="mt-3 w-full">
-                  <Link to="/pmb/daftar" onClick={() => setOpen(false)}>
+                  <Link to="/$" params={{ _splat: "pmb/daftar" }} onClick={() => setOpen(false)}>
                     <GraduationCap /> PMB UNISVET
                   </Link>
                 </Button>

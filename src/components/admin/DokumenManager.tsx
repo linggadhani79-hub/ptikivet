@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { Download, FileText, Loader2, Trash2, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,9 +14,9 @@ import {
   uploadDokumen,
   deleteDokumen,
   updateDokumenUrutan,
-  formatUkuran,
   KATEGORI_DOKUMEN,
-} from "@/lib/dokumen";
+} from "@/data/dokumen";
+import { formatUkuran } from "@/lib/format";
 import { friendlyError } from "@/lib/friendly-error";
 
 const ease = [0.22, 1, 0.36, 1] as const;

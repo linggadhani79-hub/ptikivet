@@ -13,3 +13,5 @@ Allow: /
 User-agent: *
 Allow: /
 Disallow: /admin
+
+Sitemap: https://informatika.unisvet.ac.id/sitemap.xml

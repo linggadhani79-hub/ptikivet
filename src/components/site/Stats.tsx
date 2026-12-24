@@ -2,7 +2,7 @@ import { Users, GraduationCap, FlaskConical, Award } from "lucide-react";
 import { Counter } from "./Counter";
 import { Reveal } from "./Reveal";
 import { Silk } from "./Lazy3D";
-import { useHomeContent } from "@/lib/site-content";
+import { useHomeContent } from "@/data/publik";
 import { useIsDarkMode } from "@/hooks/use-dark-mode";
 
 const ICONS = [Users, GraduationCap, Award, FlaskConical];

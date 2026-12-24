@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "motion/react";
 import { Eye, X } from "lucide-react";
 import { Reveal } from "./Reveal";
 import { Lanyard, preloadLanyard } from "./Lazy3D";
-import { fetchPageOverride, staticPage } from "@/lib/cms";
+import { usePageContent } from "@/data/publik";
 import type { Block } from "@/content/types";
 import kayuBg from "@/assets/Kayu-bg.jpg";
 
@@ -15,12 +14,7 @@ const FASILITAS_PATH = "/profil/fasilitas";
 
 /** Sumber data sama dengan halaman CMS terkait, supaya edit dosen/fasilitas di dashboard otomatis tampil di beranda juga. */
 function usePageBlocks(path: string) {
-  const query = useQuery({
-    queryKey: ["page-content", path],
-    queryFn: () => fetchPageOverride(path),
-    staleTime: 60_000,
-  });
-  return (query.data ?? staticPage(path))?.blocks ?? [];
+  return usePageContent(path)?.blocks ?? [];
 }
 
 function usePeople(path: string) {

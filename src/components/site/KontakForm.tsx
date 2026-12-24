@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Loader2, Mail, MapPin, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { kirimPesan } from "@/lib/kontak";
-import { useFooterContent } from "@/lib/site-content";
+import { useFooterContent } from "@/data/publik";
+import { DATABASE_AKTIF } from "@/lib/fitur";
 import { Reveal } from "./Reveal";
 
 export function KontakForm() {
@@ -27,8 +27,19 @@ export function KontakForm() {
       setSent(true);
       return;
     }
+    if (!DATABASE_AKTIF) {
+      // Tanpa database pesan tidak bisa disimpan, jadi diteruskan ke WhatsApp admin prodi.
+      const teks = [subjek && `*${subjek}*`, pesan, `— ${nama}`].filter(Boolean).join("\n\n");
+      window.open(
+        `https://wa.me/${footer.waAdmin}?text=${encodeURIComponent(teks)}`,
+        "_blank",
+        "noopener",
+      );
+      return;
+    }
     setBusy(true);
     try {
+      const { kirimPesan } = await import("@/data/kontak");
       await kirimPesan({ nama, email, telepon, subjek, pesan });
       setSent(true);
       setNama("");
@@ -36,13 +47,14 @@ export function KontakForm() {
       setTelepon("");
       setSubjek("");
       setPesan("");
-      toast.success("Pesan terkirim", { description: "Tim prodi akan membalas melalui email Anda." });
+      toast.success("Pesan terkirim", {
+        description: "Tim prodi akan membalas melalui email Anda.",
+      });
     } catch (err) {
       toast.error("Pesan gagal terkirim", {
-        description:
-          (err as { message?: string } | null)?.message?.startsWith("Terlalu banyak")
-            ? (err as { message: string }).message
-            : "Silakan coba lagi beberapa saat.",
+        description: (err as { message?: string } | null)?.message?.startsWith("Terlalu banyak")
+          ? (err as { message: string }).message
+          : "Silakan coba lagi beberapa saat.",
       });
     } finally {
       setBusy(false);
@@ -61,7 +73,9 @@ export function KontakForm() {
         <form onSubmit={handleSubmit} className="card-elevated rounded-3xl bg-card p-6 sm:p-8">
           <h2 className="text-xl font-bold tracking-tight text-foreground">Kirim Pesan</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Isi data berikut. Pesan Anda langsung masuk ke panel pengelola prodi.
+            {DATABASE_AKTIF
+              ? "Isi data berikut. Pesan Anda langsung masuk ke panel pengelola prodi."
+              : "Isi data berikut. Pesan Anda dibuka di WhatsApp untuk dikirim ke admin prodi."}
           </p>
 
           <input
@@ -76,24 +90,41 @@ export function KontakForm() {
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="k-nama">Nama Lengkap</Label>
-              <Input id="k-nama" required maxLength={120} value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama Anda" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="k-email">Email</Label>
               <Input
-                id="k-email"
-                type="email"
+                id="k-nama"
                 required
-                maxLength={254}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@email.com"
+                maxLength={120}
+                value={nama}
+                onChange={(e) => setNama(e.target.value)}
+                placeholder="Nama Anda"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="k-telepon">Nomor WhatsApp (opsional)</Label>
-              <Input id="k-telepon" maxLength={30} value={telepon} onChange={(e) => setTelepon(e.target.value)} placeholder="08xxxxxxxxxx" />
-            </div>
+            {DATABASE_AKTIF ? (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="k-email">Email</Label>
+                  <Input
+                    id="k-email"
+                    type="email"
+                    required
+                    maxLength={254}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="nama@email.com"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="k-telepon">Nomor WhatsApp (opsional)</Label>
+                  <Input
+                    id="k-telepon"
+                    maxLength={30}
+                    value={telepon}
+                    onChange={(e) => setTelepon(e.target.value)}
+                    placeholder="08xxxxxxxxxx"
+                  />
+                </div>
+              </>
+            ) : null}
             <div className="space-y-2">
               <Label htmlFor="k-subjek">Perihal</Label>
               <Input
@@ -121,7 +152,7 @@ export function KontakForm() {
 
           <Button type="submit" size="pill" className="mt-6" disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : <Send />}
-            {busy ? "Mengirim…" : "Kirim Pesan"}
+            {busy ? "Mengirim…" : DATABASE_AKTIF ? "Kirim Pesan" : "Kirim lewat WhatsApp"}
           </Button>
 
           {sent ? (
@@ -147,8 +178,12 @@ export function KontakForm() {
                     <k.icon className="size-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{k.label}</p>
-                    <p className="mt-0.5 break-words text-sm leading-relaxed text-foreground">{k.value}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                      {k.label}
+                    </p>
+                    <p className="mt-0.5 break-words text-sm leading-relaxed text-foreground">
+                      {k.value}
+                    </p>
                   </div>
                 </li>
               ))}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { GraduationCap, Code2, Palette, CheckCircle2 } from "lucide-react";
 import { Reveal, SectionHeading } from "./Reveal";
-import { useHomeContent } from "@/lib/site-content";
+import { useHomeContent } from "@/data/publik";
 import { cn } from "@/lib/utils";
 import kayuBg from "@/assets/Kayu-bg.jpg";
 

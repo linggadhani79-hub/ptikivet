@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowUpRight,
@@ -10,11 +10,13 @@ import {
   CalendarClock,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { Reveal, SectionHeading } from "./Reveal";
 import { cn } from "@/lib/utils";
-import { fetchBeritaPublik, formatTanggalId, KATEGORI_BERITA, type BeritaRingkas } from "@/lib/berita";
-import { useHomeContent } from "@/lib/site-content";
+import { HALAMAN_KATEGORI, KATEGORI_BERITA } from "@/content/berita";
+import type { BeritaRingkas } from "@/data/berita";
+import { useBeritaPublik, useHomeContent } from "@/data/publik";
+import { DATABASE_AKTIF } from "@/lib/fitur";
+import { formatTanggalId } from "@/lib/format";
 import labIot from "@/assets/lab-iot.jpg";
 import labMultimedia from "@/assets/lab-multimedia.jpg";
 import labSmart from "@/assets/lab-smart.jpg";
@@ -29,16 +31,35 @@ const KATEGORI_ICON: Record<string, typeof Newspaper> = {
   Agenda: CalendarClock,
 };
 
+/** Tanpa database hanya kategori yang punya konten statis yang ditampilkan. */
+const TABS = KATEGORI_BERITA.filter((k) => DATABASE_AKTIF || k in HALAMAN_KATEGORI);
+
+/** Ke halaman detail bila ada; konten statis (tanpa slug) diarahkan ke halaman kategorinya. */
+function LinkBerita({
+  item,
+  className,
+  children,
+}: {
+  item: BeritaRingkas;
+  className: string;
+  children: ReactNode;
+}) {
+  const to = item.slug
+    ? `/informasi/berita/${item.slug}`
+    : (HALAMAN_KATEGORI[item.kategori] ?? "/informasi/berita");
+  return (
+    <Link to={to} className={className}>
+      {children}
+    </Link>
+  );
+}
+
 export function News() {
   const { news } = useHomeContent();
   const [active, setActive] = useState<string>(KATEGORI_BERITA[0]);
   const [hovered, setHovered] = useState<string | null>(null);
 
-  const { data } = useQuery({
-    queryKey: ["berita", "publik"],
-    queryFn: fetchBeritaPublik,
-    staleTime: 60_000,
-  });
+  const { data } = useBeritaPublik();
 
   const grouped = useMemo(() => {
     const map: Record<string, BeritaRingkas[]> = {};
@@ -71,7 +92,7 @@ export function News() {
               className="inline-flex rounded-full border border-border bg-card p-1 shadow-[var(--shadow-card)]"
               onMouseLeave={() => setHovered(null)}
             >
-              {KATEGORI_BERITA.map((tab) => {
+              {TABS.map((tab) => {
                 const Icon = KATEGORI_ICON[tab] ?? Newspaper;
                 // Pill emas ikut kursor saat hover (tanpa klik); kembali ke tab
                 // yang benar-benar aktif begitu pointer keluar dari grup tab.
@@ -148,13 +169,12 @@ export function News() {
                     <p className="mt-2 max-w-md text-sm leading-relaxed text-hero-foreground/80">
                       {items[0]!.ringkasan}
                     </p>
-                    <Link
-                      to="/informasi/berita/$slug"
-                      params={{ slug: items[0]!.slug }}
+                    <LinkBerita
+                      item={items[0]!}
                       className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-hero-foreground"
                     >
                       Baca Selengkapnya <ArrowUpRight className="size-4" />
-                    </Link>
+                    </LinkBerita>
                   </div>
                 </article>
 
@@ -182,13 +202,12 @@ export function News() {
                             </span>
                           ) : null}
                           <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-foreground">
-                            <Link
-                              to="/informasi/berita/$slug"
-                              params={{ slug: item.slug }}
+                            <LinkBerita
+                              item={item}
                               className="transition-colors hover:text-primary"
                             >
                               {item.judul}
-                            </Link>
+                            </LinkBerita>
                           </h3>
                           <p className="mt-1 text-xs text-muted-foreground">
                             {formatTanggalId(item.tanggal)}
