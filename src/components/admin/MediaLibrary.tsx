@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { Copy, FileVideo, Loader2, Trash2, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { deleteMedia, fetchMedia, uploadMedia, type MediaItem } from "@/lib/cms";
+import { deleteMedia, fetchMedia, uploadMedia, type MediaItem } from "@/data/cms";
 import { friendlyError } from "@/lib/friendly-error";
 
 export function MediaLibrary({ userId }: { userId: string }) {

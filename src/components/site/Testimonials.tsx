@@ -1,6 +1,6 @@
 import { Quote } from "lucide-react";
 import { Reveal, SectionHeading } from "./Reveal";
-import { useHomeContent } from "@/lib/site-content";
+import { useHomeContent } from "@/data/publik";
 
 function initials(name: string) {
   return name

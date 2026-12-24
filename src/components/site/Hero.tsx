@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { useHomeContent } from "@/lib/site-content";
+import { useHomeContent } from "@/data/publik";
 import { usePointerGlow, radialGlowBackground } from "@/lib/use-pointer-glow";
 import { VideoBackground } from "./VideoBackground";
 import { TypewriterText } from "./TypewriterText";
@@ -18,14 +18,25 @@ function HeroImage({ src, alt }: { src: string; alt: string }) {
   const { ref, pointer, onPointerMove, onPointerLeave } = usePointerGlow<HTMLDivElement>(8);
 
   return (
-    <div ref={ref} className="perspective-distant" onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
+    <div
+      ref={ref}
+      className="perspective-distant"
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+    >
       <div
         className="relative overflow-hidden rounded-[2rem] border border-hero-foreground/15 shadow-(--shadow-lift) transition-transform duration-300 ease-out transform-3d will-change-transform"
         style={{
           transform: `rotateX(${pointer.rx}deg) rotateY(${pointer.ry}deg) scale(${pointer.active ? 1.015 : 1})`,
         }}
       >
-        <img src={src} alt={alt} width={1600} height={1104} className="h-full w-full object-cover" />
+        <img
+          src={src}
+          alt={alt}
+          width={1600}
+          height={1104}
+          className="h-full w-full object-cover"
+        />
         <div
           className="pointer-events-none absolute inset-0 transition-opacity duration-300 mix-blend-overlay"
           style={{
@@ -55,7 +66,10 @@ export function Hero() {
   const hero = home.hero;
 
   return (
-    <section id="beranda" className="relative isolate overflow-hidden bg-black/40 pb-24 pt-32 sm:pb-32 sm:pt-40 backdrop-blur-[2px]">
+    <section
+      id="beranda"
+      className="relative isolate overflow-hidden bg-black/40 pb-24 pt-32 sm:pb-32 sm:pt-40 backdrop-blur-[2px]"
+    >
       <VideoBackground />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:px-8">
@@ -72,14 +86,15 @@ export function Hero() {
               yang bergantian, jadi tinggi judul tidak naik-turun saat animasi ketik/hapus
               berjalan (itu yang bikin konten di bawahnya "loncat" saat digulir). */}
           <h1 className="mt-6 min-h-[3.24em] text-4xl font-extrabold leading-[1.08] tracking-tight text-hero-foreground sm:text-5xl lg:text-[3.4rem] xl:text-[3.8rem]">
-            {hero.titleFixed} <TypewriterText items={hero.titleRotating} className="text-gradient-gold" />
+            {hero.titleFixed}{" "}
+            <TypewriterText items={hero.titleRotating} className="text-gradient-gold" />
           </h1>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-hero-foreground/75 sm:text-lg xl:max-w-2xl xl:text-xl">
             {hero.subtitle}
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Button asChild variant="hero" size="xl">
-              <Link to="/pmb/daftar">
+              <Link to="/$" params={{ _splat: "pmb/daftar" }}>
                 {hero.primaryLabel} <ArrowRight />
               </Link>
             </Button>
@@ -88,7 +103,7 @@ export function Hero() {
               variant="linkArrow"
               className="h-auto p-0 text-base text-hero-foreground/90 hover:text-hero-foreground"
             >
-              <Link to="/akademik/kurikulum">
+              <Link to="/$" params={{ _splat: "akademik/kurikulum" }}>
                 {hero.secondaryLabel} <ArrowRight />
               </Link>
             </Button>

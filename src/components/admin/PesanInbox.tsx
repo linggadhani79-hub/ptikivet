@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { Loader2, Mail, MailOpen, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchPesan, tandaiPesan, hapusPesan } from "@/lib/kontak";
+import { fetchPesan, tandaiPesan, hapusPesan } from "@/data/kontak";
 import { friendlyError } from "@/lib/friendly-error";
 
 const ease = [0.22, 1, 0.36, 1] as const;

@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { Layers, CalendarClock, MonitorSmartphone, Network } from "lucide-react";
 import { Reveal, SectionHeading } from "./Reveal";
-import { useHomeContent } from "@/lib/site-content";
+import { useHomeContent } from "@/data/publik";
 import kegiatanPraktikum from "@/assets/hero-lab.jpg";
 
 const ICONS = [Layers, CalendarClock, MonitorSmartphone, Network];

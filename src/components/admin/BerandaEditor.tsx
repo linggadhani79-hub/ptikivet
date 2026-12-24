@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Loader2, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,14 +12,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DEFAULT_FOOTER,
   DEFAULT_HOME,
+  type FooterContent,
+  type HomeContent,
+} from "@/content/situs";
+import {
   fetchFooterContent,
   fetchHomeContent,
   resetSetting,
   saveSetting,
-  type FooterContent,
-  type HomeContent,
-} from "@/lib/site-content";
-import { fetchMedia } from "@/lib/cms";
+} from "@/data/pengaturan";
+import { fetchMedia } from "@/data/cms";
 import { friendlyError } from "@/lib/friendly-error";
 import { useUnsavedGuard } from "@/lib/use-unsaved-guard";
 import {

@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import { Reveal } from "./Reveal";
 import { cn } from "@/lib/utils";
-import { fetchBeritaPublik, formatTanggalId, KATEGORI_BERITA } from "@/lib/berita";
+import { KATEGORI_BERITA } from "@/content/berita";
+import { useBeritaPublik } from "@/data/publik";
+import { DATABASE_AKTIF } from "@/lib/fitur";
+import { formatTanggalId } from "@/lib/format";
 
 const FILTERS = ["Semua", ...KATEGORI_BERITA] as const;
 
@@ -19,11 +21,7 @@ type Props = {
 
 export function BeritaList({ kategori, heading = "Berita Terbaru", emptyText }: Props) {
   const [active, setActive] = useState<string>("Semua");
-  const { data, isLoading } = useQuery({
-    queryKey: ["berita", "publik"],
-    queryFn: fetchBeritaPublik,
-    staleTime: 60_000,
-  });
+  const { data, isLoading } = useBeritaPublik();
 
   const items = useMemo(() => {
     const list = data ?? [];
@@ -34,6 +32,8 @@ export function BeritaList({ kategori, heading = "Berita Terbaru", emptyText }: 
     return active === "Semua" ? list : list.filter((b) => b.kategori === active);
   }, [data, active, kategori]);
 
+  // Tanpa database, daftar yang sama sudah tampil dari konten statis halamannya.
+  if (!DATABASE_AKTIF) return null;
 
   return (
     <section className="mt-14 first:mt-0">

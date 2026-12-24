@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
+import { DATABASE_AKTIF } from "@/lib/fitur";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,10 +22,27 @@ export const Route = createFileRoute("/admin/login")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: AdminLogin,
+  component: DATABASE_AKTIF ? AdminLogin : PanelNonaktif,
 });
 
 const ease = [0.22, 1, 0.36, 1] as const;
+
+function PanelNonaktif() {
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-primary-deep px-4 text-center text-hero-foreground">
+      <Lock className="size-8 text-accent" />
+      <h1 className="text-2xl font-bold">Panel pengelola sedang dinonaktifkan</h1>
+      <p className="max-w-md text-sm text-hero-foreground/70">
+        Situs sementara berjalan tanpa database, jadi konten belum bisa diubah dari sini.
+      </p>
+      <Button asChild variant="hero" size="pill">
+        <Link to="/">
+          <ArrowLeft /> Kembali ke situs
+        </Link>
+      </Button>
+    </main>
+  );
+}
 
 function AdminLogin() {
   const navigate = useNavigate();

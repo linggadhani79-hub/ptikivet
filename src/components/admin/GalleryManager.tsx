@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowDown, ArrowUp, ImagePlus, Images, Loader2, Search, Trash2, UploadCloud, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ import {
   updateGaleriMetadata,
   uploadGaleri,
   type GaleriItem,
-} from "@/lib/galeri";
+} from "@/data/galeri";
 import { friendlyError } from "@/lib/friendly-error";
 
 const CATEGORIES = ["Kegiatan", "Praktikum", "Prestasi", "Fasilitas", "Umum"];

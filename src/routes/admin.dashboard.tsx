@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import {
   CheckCircle2,
   FileDown,
@@ -13,6 +13,7 @@ import {
   Newspaper,
   ShieldAlert,
 } from "lucide-react";
+import { DATABASE_AKTIF } from "@/lib/fitur";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { PageEditor } from "@/components/admin/PageEditor";
@@ -23,11 +24,11 @@ import { DokumenManager } from "@/components/admin/DokumenManager";
 import { PesanInbox } from "@/components/admin/PesanInbox";
 import { AccountSettings } from "@/components/admin/AccountSettings";
 import { GalleryManager } from "@/components/admin/GalleryManager";
-import { fetchGaleri } from "@/lib/galeri";
-import { fetchBeritaAdmin } from "@/lib/berita";
-import { fetchDokumen } from "@/lib/dokumen";
-import { fetchPesan } from "@/lib/kontak";
-import { editablePaths, fetchEditedPaths, fetchMedia } from "@/lib/cms";
+import { fetchGaleri } from "@/data/galeri";
+import { fetchBeritaAdmin } from "@/data/berita";
+import { fetchDokumen } from "@/data/dokumen";
+import { fetchPesan } from "@/data/kontak";
+import { editablePaths, fetchEditedPaths, fetchMedia } from "@/data/cms";
 
 export const Route = createFileRoute("/admin/dashboard")({
   ssr: false,
@@ -42,6 +43,9 @@ export const Route = createFileRoute("/admin/dashboard")({
     ],
   }),
   beforeLoad: async () => {
+    if (!DATABASE_AKTIF) throw redirect({ to: "/admin/login" });
+    // Import dinamis: beforeLoad ikut bundel utama, Supabase tidak boleh terbawa ke pengunjung.
+    const { supabase } = await import("@/integrations/supabase/client");
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/admin/login" });
     return { user: data.user };

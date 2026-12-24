@@ -1,6 +1,6 @@
 import { ArrowRight, PhoneCall } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useHomeContent } from "@/lib/site-content";
+import { useHomeContent } from "@/data/publik";
 import { Reveal } from "./Reveal";
 import { VideoBackground } from "./VideoBackground";
 

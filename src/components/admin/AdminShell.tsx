@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import {
   ExternalLink,
   FileDown,
@@ -256,7 +256,7 @@ export function AdminShell({
 
       <div className="mt-auto space-y-3">
         <Link
-          to="/informasi/galeri"
+          to="/$" params={{ _splat: "informasi/galeri" }}
           className="flex items-center justify-between gap-2 rounded-2xl border border-hero-foreground/15 px-3.5 py-3 text-xs font-semibold text-hero-foreground/75 transition-all duration-300 hover:border-accent/50 hover:text-hero-foreground"
         >
           Lihat halaman publik

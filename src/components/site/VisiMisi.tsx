@@ -1,6 +1,6 @@
 import { Eye, Target } from "lucide-react";
 import { Reveal } from "./Reveal";
-import { useHomeContent } from "@/lib/site-content";
+import { useHomeContent } from "@/data/publik";
 import kampusIvet from "@/assets/kampus-ivet.jpg";
 
 /** Section gelap full-bleed — pemecah ritme antara Advantages (terang) dan Tracks (terang). */

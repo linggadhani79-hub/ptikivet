@@ -1,13 +1,15 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Download, FileText, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchDokumen, formatUkuran } from "@/lib/dokumen";
+import { useDokumen, useFooterContent } from "@/data/publik";
+import { DATABASE_AKTIF } from "@/lib/fitur";
+import { formatUkuran } from "@/lib/format";
 import { Reveal } from "./Reveal";
 
 export function DokumenList() {
-  const query = useQuery({ queryKey: ["dokumen"], queryFn: fetchDokumen, staleTime: 60_000 });
+  const query = useDokumen();
+  const footer = useFooterContent();
   const [q, setQ] = useState("");
   const [kategori, setKategori] = useState("Semua");
 
@@ -19,6 +21,28 @@ export function DokumenList() {
     const teks = `${i.judul} ${i.deskripsi}`.toLowerCase();
     return cocokKategori && teks.includes(q.trim().toLowerCase());
   });
+
+  if (!DATABASE_AKTIF) {
+    return (
+      <section className="rounded-3xl border border-border bg-card p-8 text-center">
+        <FileText className="mx-auto size-8 text-primary" />
+        <h2 className="mt-4 text-xl font-bold text-foreground">
+          Unduhan sedang tidak tersedia sementara
+        </h2>
+        <p className="mx-auto mt-2 max-w-lg text-sm text-muted-foreground">
+          Butuh panduan, formulir, atau berkas akreditasi? Minta langsung ke admin prodi.
+        </p>
+        <a
+          href={`https://wa.me/${footer.waAdmin}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          Hubungi admin lewat WhatsApp
+        </a>
+      </section>
+    );
+  }
 
   return (
     <section className="mt-4">
