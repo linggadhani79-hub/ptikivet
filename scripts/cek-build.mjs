@@ -17,9 +17,14 @@ if (halaman.length === 0 || hilang.length > 0) {
   process.exit(1);
 }
 
-// Skrip yang dimuat setiap pengunjung tidak boleh membawa pustaka database.
 const beranda = readFileSync(new URL("dist/client/index.html", root), "utf8");
-for (const [, file] of beranda.matchAll(/\/(assets\/[\w.-]+\.js)/g)) {
+const skrip = [...beranda.matchAll(/\/(_app\/[\w.-]+\.js)/g)].map((m) => m[1]);
+if (skrip.length === 0) {
+  console.error("Build dibatalkan: tidak ada skrip di beranda.");
+  process.exit(1);
+}
+// Skrip yang dimuat setiap pengunjung tidak boleh membawa pustaka database.
+for (const file of skrip) {
   if (readFileSync(new URL(`dist/client/${file}`, root), "utf8").includes("GoTrueClient")) {
     console.error(`Build dibatalkan: pustaka Supabase ikut di ${file}. Pakai import() dinamis.`);
     process.exit(1);
