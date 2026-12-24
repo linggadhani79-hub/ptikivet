@@ -12,26 +12,28 @@ import {
  * Pintu masuk tunggal untuk komponen WebGL (three.js, react-three-fiber, Rapier).
  *
  * JANGAN import Silk/Dither/Lanyard/GradientWaves langsung dari halaman: library-nya
- * berukuran beberapa MB dan akan ikut dimuat ke memori server (Worker), padahal hanya
- * bisa jalan di browser. `import.meta.env.SSR` diganti konstanta saat build, jadi di
+ * berukuran beberapa MB dan akan ikut di skrip utama, padahal hanya bisa jalan di browser. `import.meta.env.SSR` diganti konstanta saat build, jadi di
  * bundle server cabang `lazy(() => import(...))` terbuang seluruhnya.
  */
 const Kosong = () => null;
 
+/** Hiasan 3D yang gagal diunduh cukup tidak tampil, jangan sampai menjatuhkan satu halaman. */
+const gagalMuat = () => ({ default: Kosong }) as never;
+
 const SilkInner: ComponentType<React.ComponentProps<typeof import("./Silk").default>> = import.meta
   .env.SSR
   ? Kosong
-  : lazy(() => import("./Silk"));
+  : lazy(() => import("./Silk").catch(gagalMuat));
 
 const DitherInner: ComponentType<React.ComponentProps<typeof import("./Dither").default>> =
-  import.meta.env.SSR ? Kosong : lazy(() => import("./Dither"));
+  import.meta.env.SSR ? Kosong : lazy(() => import("./Dither").catch(gagalMuat));
 
 const GradientWavesInner: ComponentType<
   React.ComponentProps<typeof import("./GradientWaves").default>
-> = import.meta.env.SSR ? Kosong : lazy(() => import("./GradientWaves"));
+> = import.meta.env.SSR ? Kosong : lazy(() => import("./GradientWaves").catch(gagalMuat));
 
 const LanyardInner: ComponentType<React.ComponentProps<typeof import("./Lanyard").default>> =
-  import.meta.env.SSR ? Kosong : lazy(() => import("./Lanyard"));
+  import.meta.env.SSR ? Kosong : lazy(() => import("./Lanyard").catch(gagalMuat));
 
 /** Mulai unduh modul Lanyard lebih awal (mis. saat kartu di-hover) supaya klik terasa instan. */
 export function preloadLanyard() {

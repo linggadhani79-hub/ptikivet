@@ -8,9 +8,9 @@
   referrer-policy: strict-origin-when-cross-origin
   permissions-policy: camera=(), microphone=(), geolocation=()
 
-# Nama berkas di sini ber-hash, jadi aman disimpan browser selamanya.
-/assets/*
-  cache-control: public, max-age=31536000, immutable
+# /_app/* (skrip & gambar hasil build) sengaja TIDAK diberi cache panjang: aturan di sini juga
+# berlaku untuk jawaban 404. Pengunjung yang membuka situs tepat saat deploy bisa mendapat 404
+# sesaat, dan browser akan menyimpannya selama itu. Bawaan Cloudflare (ETag, 304) sudah ringan.
 
 /tech-bg.mp4
   cache-control: public, max-age=604800

@@ -36,6 +36,8 @@ export default defineConfig(({ mode }) => {
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
       dedupe: ["react", "react-dom", "@tanstack/react-query"],
     },
+    // Bukan "assets": alamat lama sempat dikirim dengan cache 1 tahun, termasuk jawaban 404-nya.
+    build: { assetsDir: "_app" },
     // Model 3D kartu dosen diperlakukan sebagai aset, bukan kode.
     assetsInclude: ["**/*.glb"],
     server: { host: "::", port: 8080 },
