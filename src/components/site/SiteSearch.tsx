@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/command";
 import { PAGES } from "@/content";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchBeritaPublik } from "@/lib/berita";
+import { fetchBeritaPencarian } from "@/lib/berita";
 import { fetchDokumen } from "@/lib/dokumen";
 import { fetchGaleri } from "@/lib/galeri";
 
@@ -38,7 +38,7 @@ function pageHref(path: string) {
 async function fetchSearchItems(): Promise<SearchItem[]> {
   const [overridesResult, beritaResult, galeriResult, dokumenResult] = await Promise.allSettled([
     supabase.from("page_content").select("path, title, description, blocks"),
-    fetchBeritaPublik(),
+    fetchBeritaPencarian(),
     fetchGaleri(),
     fetchDokumen(),
   ]);

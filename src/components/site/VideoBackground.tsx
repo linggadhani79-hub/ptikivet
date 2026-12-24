@@ -21,9 +21,13 @@ export function VideoBackground({ className = "" }: { className?: string }) {
     }
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
+        // Dijeda lagi saat keluar layar supaya decoder video tidak terus bekerja.
+        const terlihat = entries[0]?.isIntersecting ?? false;
+        if (terlihat) {
           setActive(true);
-          observer.disconnect();
+          videoRef.current?.play().catch(() => {});
+        } else {
+          videoRef.current?.pause();
         }
       },
       { rootMargin: "300px 0px" },

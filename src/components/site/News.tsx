@@ -13,7 +13,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Reveal, SectionHeading } from "./Reveal";
 import { cn } from "@/lib/utils";
-import { fetchBeritaPublik, formatTanggalId, KATEGORI_BERITA, type BeritaItem } from "@/lib/berita";
+import { fetchBeritaPublik, formatTanggalId, KATEGORI_BERITA, type BeritaRingkas } from "@/lib/berita";
 import { useHomeContent } from "@/lib/site-content";
 import labIot from "@/assets/lab-iot.jpg";
 import labMultimedia from "@/assets/lab-multimedia.jpg";
@@ -41,7 +41,7 @@ export function News() {
   });
 
   const grouped = useMemo(() => {
-    const map: Record<string, BeritaItem[]> = {};
+    const map: Record<string, BeritaRingkas[]> = {};
     for (const kategori of KATEGORI_BERITA) map[kategori] = [];
     for (const item of data ?? []) {
       const key = KATEGORI_BERITA.includes(item.kategori as (typeof KATEGORI_BERITA)[number])

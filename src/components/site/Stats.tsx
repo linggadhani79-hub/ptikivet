@@ -1,7 +1,7 @@
 import { Users, GraduationCap, FlaskConical, Award } from "lucide-react";
 import { Counter } from "./Counter";
 import { Reveal } from "./Reveal";
-import Silk from "./Silk";
+import { Silk } from "./Lazy3D";
 import { useHomeContent } from "@/lib/site-content";
 import { useIsDarkMode } from "@/hooks/use-dark-mode";
 

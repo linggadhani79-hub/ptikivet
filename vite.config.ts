@@ -3,9 +3,36 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 
-export default defineConfig(({ command, mode }) => {
+/**
+ * Server preview yang dipakai TanStack Start selama prerender: memanggil handler SSR
+ * hasil build langsung di proses ini. Preview bawaan Nitro menjalankan `wrangler dev`,
+ * yang lebih lambat dan prosesnya (workerd, ratusan MB) tertinggal setelah build selesai.
+ */
+function prerenderServer(): Plugin {
+  return {
+    name: "prerender-server",
+    async configurePreviewServer(server) {
+      const entry = new URL("./.output/server/_ssr/ssr.mjs", import.meta.url).href;
+      const { default: handler } = (await import(entry)) as {
+        default: { fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> };
+      };
+      server.middlewares.use(async (req, res, next) => {
+        try {
+          const request = new Request(new URL(req.url ?? "/", "http://localhost"));
+          const response = await handler.fetch(request, {}, {});
+          res.writeHead(response.status, Object.fromEntries(response.headers));
+          res.end(Buffer.from(await response.arrayBuffer()));
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
+  };
+}
+
+export default defineConfig(({ command, mode, isPreview }) => {
   // Semua variabel VITE_* (dari .env lokal atau Variables di
   // Cloudflare build) di-inline saat build — ke bundle browser sekaligus bundle server
   // SSR, supaya client Supabase di kedua sisi memakai nilai yang sama.
@@ -35,6 +62,8 @@ export default defineConfig(({ command, mode }) => {
     // bukan dicoba di-parse sebagai kode.
     assetsInclude: ["**/*.glb"],
     server: { host: "::", port: 8080 },
+    // Dipakai prerender saat build; tidak semua mesin build mendukung IPv6 ("::").
+    preview: { host: "127.0.0.1" },
     plugins: [
       tailwindcss(),
       tanstackStart({
@@ -45,6 +74,17 @@ export default defineConfig(({ command, mode }) => {
         // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
         // nitro/vite builds from this
         server: { entry: "server" },
+        // Halaman publik tidak mengambil data di server (konten dari Supabase dimuat di
+        // browser), jadi HTML-nya selalu sama untuk semua pengunjung. Dibuat statis saat
+        // build supaya dilayani langsung oleh Workers Assets tanpa menjalankan Worker;
+        // Worker tinggal menangani detail berita, sitemap.xml, dan 404.
+        prerender: {
+          enabled: true,
+          crawlLinks: false,
+          // "/profil/tentang" -> profil/tentang.html, tanpa redirect ke URL ber-slash akhir.
+          autoSubfolderIndex: false,
+          filter: ({ path }) => path !== "/sitemap.xml",
+        },
       }),
       // Hanya saat build: bungkus aplikasi jadi Cloudflare Worker (.output/) —
       // aset statis dilayani Workers Assets, SSR & route server (mis. sitemap.xml)
@@ -54,6 +94,7 @@ export default defineConfig(({ command, mode }) => {
           preset: "cloudflare_module",
           cloudflare: { deployConfig: true, nodeCompat: true },
         }),
+      isPreview && prerenderServer(),
       viteReact(),
     ],
   };

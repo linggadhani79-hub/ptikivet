@@ -7,6 +7,11 @@ SSR & route server (mis. `/sitemap.xml`) berjalan di Worker, file statis
 - Konfigurasi Worker: `wrangler.jsonc` (nama Worker: `informatika-unisvet`)
 - Preset build: `cloudflare_module` di `vite.config.ts`
 - Hasil build: `.output/` (config deploy otomatis: `.output/server/wrangler.json`)
+- Halaman publik di-prerender jadi HTML statis saat build, jadi dilayani tanpa
+  menjalankan Worker. Worker hanya menangani detail berita, `/sitemap.xml`, dan 404.
+  Konten dari dashboard admin tetap langsung tampil (dimuat dari Supabase di browser).
+- Komponen 3D (three.js dkk.) hanya boleh dipakai lewat
+  `src/components/site/Lazy3D.tsx` supaya tidak ikut dimuat ke memori Worker.
 
 ## Variabel environment
 

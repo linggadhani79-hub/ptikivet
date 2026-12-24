@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "motion/react";
 import { Eye, X } from "lucide-react";
 import { Reveal } from "./Reveal";
-import Lanyard from "./Lanyard";
+import { Lanyard, preloadLanyard } from "./Lazy3D";
 import { fetchPageOverride, staticPage } from "@/lib/cms";
 import type { Block } from "@/content/types";
 import kayuBg from "@/assets/Kayu-bg.jpg";
@@ -120,6 +120,14 @@ function generateDosenBackImage(d: DosenItem): string {
   return canvas.toDataURL("image/png");
 }
 
+function LanyardSpinner() {
+  return (
+    <div className="flex h-full w-full items-center justify-center">
+      <div className="size-10 animate-spin rounded-full border-2 border-hero-foreground/20 border-t-hero-foreground/70" />
+    </div>
+  );
+}
+
 /**
  * Kartu dosen di grid — hover menampilkan label "Klik untuk melihat". Klik
  * membuka kartu ID 3D (komponen Lanyard dari React Bits): kartu fisik
@@ -165,6 +173,8 @@ function DosenCard({ d, delay }: { d: DosenItem; delay: number }) {
       <Reveal delay={delay}>
         <motion.article
           onClick={() => setExpanded(true)}
+          onPointerEnter={preloadLanyard}
+          onFocus={preloadLanyard}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
@@ -184,6 +194,8 @@ function DosenCard({ d, delay }: { d: DosenItem; delay: number }) {
                 <img
                   src={d.photo}
                   alt={d.name}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                   style={{ objectPosition: `${d.photoPosX ?? 50}% ${d.photoPosY ?? 25}%` }}
                 />
@@ -252,15 +264,14 @@ function DosenCard({ d, delay }: { d: DosenItem; delay: number }) {
             <div className="h-full w-full" onClick={(e) => e.stopPropagation()}>
               {readyFor3D ? (
                 <Lanyard
+                  fallback={<LanyardSpinner />}
                   position={[0, 0, 20]}
                   gravity={[0, -40, 0]}
                   frontImage={d.photo}
                   backImage={backImage}
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <div className="size-10 animate-spin rounded-full border-2 border-hero-foreground/20 border-t-hero-foreground/70" />
-                </div>
+                <LanyardSpinner />
               )}
             </div>
             <button

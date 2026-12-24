@@ -20,7 +20,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import Silk from "@/components/site/Silk";
+import { Silk } from "@/components/site/Lazy3D";
 import { ADMIN_SILK_PROPS } from "@/components/admin/admin-silk-config";
 import { AdminMarquee } from "@/components/admin/AdminMarquee";
 import { cn } from "@/lib/utils";
