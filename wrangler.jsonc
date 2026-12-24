@@ -4,7 +4,11 @@
   // .output/server/wrangler.json berdasarkan file ini, lalu `wrangler deploy`
   // otomatis memakai config hasil build tersebut.
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "informatika-unisvet",
+  // Harus sama dengan nama Worker di dashboard (yang memegang informatika.unisvet.ac.id);
+  // kalau berbeda, deploy membuat Worker baru dan situs aktif tidak ikut berubah.
+  "name": "ptikivet",
+  // Jangan hapus variabel yang diisi lewat dashboard saat deploy.
+  "keep_vars": true,
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true }

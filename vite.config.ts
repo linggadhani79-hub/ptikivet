@@ -4,6 +4,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig, loadEnv, type Plugin } from "vite";
+import { SECURITY_HEADERS } from "./src/lib/security-headers";
 
 /**
  * Server preview yang dipakai TanStack Start selama prerender: memanggil handler SSR
@@ -20,7 +21,10 @@ function prerenderServer(): Plugin {
       };
       server.middlewares.use(async (req, res, next) => {
         try {
-          const request = new Request(new URL(req.url ?? "/", "http://localhost"));
+          const request = new Request(new URL(req.url ?? "/", "http://localhost"), {
+            // Menandai permintaan "shell" (lihat opsi `spa` di bawah).
+            headers: req.headers as Record<string, string>,
+          });
           const response = await handler.fetch(request, {}, {});
           res.writeHead(response.status, Object.fromEntries(response.headers));
           res.end(Buffer.from(await response.arrayBuffer()));
@@ -76,8 +80,10 @@ export default defineConfig(({ command, mode, isPreview }) => {
         server: { entry: "server" },
         // Halaman publik tidak mengambil data di server (konten dari Supabase dimuat di
         // browser), jadi HTML-nya selalu sama untuk semua pengunjung. Dibuat statis saat
-        // build supaya dilayani langsung oleh Workers Assets tanpa menjalankan Worker;
-        // Worker tinggal menangani detail berita, sitemap.xml, dan 404.
+        // build supaya dilayani langsung oleh Workers Assets tanpa menjalankan Worker.
+        // Kerangka kosong `_shell.html`, dikirim src/server.ts untuk detail berita & 404.
+        // maskPath: rute contoh yang ada, tapi bukan "/" — kalau "/", index.html beranda tidak ikut dibuat.
+        spa: { enabled: true, maskPath: "/informasi/berita/_" },
         prerender: {
           enabled: true,
           crawlLinks: false,
@@ -93,6 +99,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
         nitro({
           preset: "cloudflare_module",
           cloudflare: { deployConfig: true, nodeCompat: true },
+          routeRules: { "/**": { headers: SECURITY_HEADERS } },
         }),
       isPreview && prerenderServer(),
       viteReact(),

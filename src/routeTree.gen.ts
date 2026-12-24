@@ -50,7 +50,7 @@ import { Route as RisetKerjaSamaRouteImport } from './routes/riset.kerja-sama'
 import { Route as RisetPenelitianRouteImport } from './routes/riset.penelitian'
 import { Route as RisetPengabdianRouteImport } from './routes/riset.pengabdian'
 import { Route as RisetPublikasiRouteImport } from './routes/riset.publikasi'
-import { Route as InformasiBeritaSlugRouteImport } from './routes/informasi.berita.$slug'
+import { Route as InformasiBeritaSlugRouteImport } from './routes/informasi.berita_.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -259,9 +259,9 @@ const RisetPublikasiRoute = RisetPublikasiRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const InformasiBeritaSlugRoute = InformasiBeritaSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => InformasiBeritaRoute,
+  id: '/informasi/berita_/$slug',
+  path: '/informasi/berita/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -277,7 +277,7 @@ export interface FileRoutesByFullPath {
   '/akademik/praktikum-proyek': typeof AkademikPraktikumProyekRoute
   '/akademik/profil-lulusan': typeof AkademikProfilLulusanRoute
   '/informasi/agenda': typeof InformasiAgendaRoute
-  '/informasi/berita': typeof InformasiBeritaRouteWithChildren
+  '/informasi/berita': typeof InformasiBeritaRoute
   '/informasi/dokumen': typeof InformasiDokumenRoute
   '/informasi/event': typeof InformasiEventRoute
   '/informasi/galeri': typeof InformasiGaleriRoute
@@ -321,7 +321,7 @@ export interface FileRoutesByTo {
   '/akademik/praktikum-proyek': typeof AkademikPraktikumProyekRoute
   '/akademik/profil-lulusan': typeof AkademikProfilLulusanRoute
   '/informasi/agenda': typeof InformasiAgendaRoute
-  '/informasi/berita': typeof InformasiBeritaRouteWithChildren
+  '/informasi/berita': typeof InformasiBeritaRoute
   '/informasi/dokumen': typeof InformasiDokumenRoute
   '/informasi/event': typeof InformasiEventRoute
   '/informasi/galeri': typeof InformasiGaleriRoute
@@ -366,7 +366,7 @@ export interface FileRoutesById {
   '/akademik/praktikum-proyek': typeof AkademikPraktikumProyekRoute
   '/akademik/profil-lulusan': typeof AkademikProfilLulusanRoute
   '/informasi/agenda': typeof InformasiAgendaRoute
-  '/informasi/berita': typeof InformasiBeritaRouteWithChildren
+  '/informasi/berita': typeof InformasiBeritaRoute
   '/informasi/dokumen': typeof InformasiDokumenRoute
   '/informasi/event': typeof InformasiEventRoute
   '/informasi/galeri': typeof InformasiGaleriRoute
@@ -395,7 +395,7 @@ export interface FileRoutesById {
   '/riset/penelitian': typeof RisetPenelitianRoute
   '/riset/pengabdian': typeof RisetPengabdianRoute
   '/riset/publikasi': typeof RisetPublikasiRoute
-  '/informasi/berita/$slug': typeof InformasiBeritaSlugRoute
+  '/informasi/berita_/$slug': typeof InformasiBeritaSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -529,7 +529,7 @@ export interface FileRouteTypes {
     | '/riset/penelitian'
     | '/riset/pengabdian'
     | '/riset/publikasi'
-    | '/informasi/berita/$slug'
+    | '/informasi/berita_/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -545,7 +545,7 @@ export interface RootRouteChildren {
   AkademikPraktikumProyekRoute: typeof AkademikPraktikumProyekRoute
   AkademikProfilLulusanRoute: typeof AkademikProfilLulusanRoute
   InformasiAgendaRoute: typeof InformasiAgendaRoute
-  InformasiBeritaRoute: typeof InformasiBeritaRouteWithChildren
+  InformasiBeritaRoute: typeof InformasiBeritaRoute
   InformasiDokumenRoute: typeof InformasiDokumenRoute
   InformasiEventRoute: typeof InformasiEventRoute
   InformasiGaleriRoute: typeof InformasiGaleriRoute
@@ -574,6 +574,7 @@ export interface RootRouteChildren {
   RisetPenelitianRoute: typeof RisetPenelitianRoute
   RisetPengabdianRoute: typeof RisetPengabdianRoute
   RisetPublikasiRoute: typeof RisetPublikasiRoute
+  InformasiBeritaSlugRoute: typeof InformasiBeritaSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -865,27 +866,15 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RisetPublikasiRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/informasi/berita/$slug': {
-      id: '/informasi/berita/$slug'
-      path: '/$slug'
+    '/informasi/berita_/$slug': {
+      id: '/informasi/berita_/$slug'
+      path: '/informasi/berita/$slug'
       fullPath: '/informasi/berita/$slug'
       preLoaderRoute: typeof InformasiBeritaSlugRouteImport
-      parentRoute: typeof InformasiBeritaRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
-
-interface InformasiBeritaRouteChildren {
-  InformasiBeritaSlugRoute: typeof InformasiBeritaSlugRoute
-}
-
-const InformasiBeritaRouteChildren: InformasiBeritaRouteChildren = {
-  InformasiBeritaSlugRoute: InformasiBeritaSlugRoute,
-}
-
-const InformasiBeritaRouteWithChildren = InformasiBeritaRoute._addFileChildren(
-  InformasiBeritaRouteChildren,
-)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -900,7 +889,7 @@ const rootRouteChildren: RootRouteChildren = {
   AkademikPraktikumProyekRoute: AkademikPraktikumProyekRoute,
   AkademikProfilLulusanRoute: AkademikProfilLulusanRoute,
   InformasiAgendaRoute: InformasiAgendaRoute,
-  InformasiBeritaRoute: InformasiBeritaRouteWithChildren,
+  InformasiBeritaRoute: InformasiBeritaRoute,
   InformasiDokumenRoute: InformasiDokumenRoute,
   InformasiEventRoute: InformasiEventRoute,
   InformasiGaleriRoute: InformasiGaleriRoute,
@@ -929,6 +918,7 @@ const rootRouteChildren: RootRouteChildren = {
   RisetPenelitianRoute: RisetPenelitianRoute,
   RisetPengabdianRoute: RisetPengabdianRoute,
   RisetPublikasiRoute: RisetPublikasiRoute,
+  InformasiBeritaSlugRoute: InformasiBeritaSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

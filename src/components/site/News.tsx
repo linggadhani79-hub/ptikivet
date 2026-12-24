@@ -149,7 +149,8 @@ export function News() {
                       {items[0]!.ringkasan}
                     </p>
                     <Link
-                      to="/informasi/berita"
+                      to="/informasi/berita/$slug"
+                      params={{ slug: items[0]!.slug }}
                       className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-hero-foreground"
                     >
                       Baca Selengkapnya <ArrowUpRight className="size-4" />
@@ -181,7 +182,13 @@ export function News() {
                             </span>
                           ) : null}
                           <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-foreground">
-                            {item.judul}
+                            <Link
+                              to="/informasi/berita/$slug"
+                              params={{ slug: item.slug }}
+                              className="transition-colors hover:text-primary"
+                            >
+                              {item.judul}
+                            </Link>
                           </h3>
                           <p className="mt-1 text-xs text-muted-foreground">
                             {formatTanggalId(item.tanggal)}

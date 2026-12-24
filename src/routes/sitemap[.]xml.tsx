@@ -10,7 +10,12 @@ function staticPaths() {
   return [...paths];
 }
 
+// Disimpan sebentar di memori supaya crawler tidak memicu query database tiap kali.
+const SLUG_TTL = 10 * 60_000;
+let slugCache: { at: number; slugs: string[] } | undefined;
+
 async function beritaSlugs(): Promise<string[]> {
+  if (slugCache && Date.now() - slugCache.at < SLUG_TTL) return slugCache.slugs;
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) return [];
@@ -21,7 +26,9 @@ async function beritaSlugs(): Promise<string[]> {
     );
     if (!res.ok) return [];
     const rows = (await res.json()) as { slug: string }[];
-    return rows.map((r) => r.slug).filter(Boolean);
+    const slugs = rows.map((r) => r.slug).filter(Boolean);
+    slugCache = { at: Date.now(), slugs };
+    return slugs;
   } catch {
     return [];
   }
@@ -43,7 +50,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 ${urls
   .map(
     (u) =>
-      `  <url><loc>${u.loc}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${u.priority}</priority></url>`,
+      `  <url><loc>${u.loc.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${u.priority}</priority></url>`,
   )
   .join("\n")}
 </urlset>
