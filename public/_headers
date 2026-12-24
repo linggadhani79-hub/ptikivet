@@ -14,5 +14,7 @@
 
 /tech-bg.mp4
   cache-control: public, max-age=604800
+/tech-bg.webp
+  cache-control: public, max-age=604800
 /banner-kampus.jpg
   cache-control: public, max-age=604800

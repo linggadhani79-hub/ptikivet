@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
+/** Ponsel & tablet: cukup gambar diam (tech-bg.webp), videonya (1,1 MB) tidak diunduh. */
+const LAYAR_SENTUH = "(max-width: 767px), (hover: none) and (pointer: coarse)";
+const GAMBAR_KOSONG = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
 /**
  * Video baru dimuat & diputar begitu section-nya mendekati viewport, bukan langsung
  * saat halaman dibuka. Perlu begini karena beberapa section (Hero, CtaBanner, dll)
@@ -14,7 +18,7 @@ export function VideoBackground({ className = "" }: { className?: string }) {
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || window.matchMedia(LAYAR_SENTUH).matches) return;
     if (typeof IntersectionObserver === "undefined") {
       setActive(true);
       return;
@@ -46,6 +50,12 @@ export function VideoBackground({ className = "" }: { className?: string }) {
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
       aria-hidden
     >
+      {/* <picture> memilih lewat media query, jadi tampil tanpa menunggu JavaScript dan
+          desktop tidak ikut mengunduh gambarnya. */}
+      <picture>
+        <source media={LAYAR_SENTUH} srcSet="/tech-bg.webp" type="image/webp" />
+        <img src={GAMBAR_KOSONG} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      </picture>
       {active ? (
         <video
           ref={videoRef}
